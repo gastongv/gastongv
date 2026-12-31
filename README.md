@@ -1,109 +1,19 @@
-<div align="center">
+<img src="assets/portada.svg" width="100%" alt="Gastón Villagra. Infraestructura, automatización e IA en producción. Salta, Argentina. A las 3 de la mañana se cae un proxy y un watchdog lo levanta solo.">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1a1b27,50:24283b,100:7aa2f7&height=200&section=header&text=Gast%C3%B3n%20Villagra&fontSize=48&fontColor=c0caf5&fontAlignY=36&desc=Infraestructura%20%C2%B7%20Automatizaci%C3%B3n%20%C2%B7%20IA%20aplicada%20en%20producci%C3%B3n&descSize=16&descAlignY=58&descColor=a9b1d6&animation=fadeIn" width="100%" />
+<p align="center"><a href="https://www.linkedin.com/in/gaston010gv/"><img src="assets/boton-linkedin.svg" height="42" alt="LinkedIn"></a> <a href="https://www.tiktok.com/@codigoyagentes"><img src="assets/boton-tiktok.svg" height="42" alt="TikTok"></a> <a href="https://gastongv.github.io/codigo-y-agentes/"><img src="assets/boton-guia.svg" height="42" alt="Código y Agentes"></a></p>
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2800&pause=800&color=7AA2F7&center=true&vCenter=true&width=760&lines=%24+uptime+--mis-clientes+%E2%86%92+producci%C3%B3n+real%2C+24%2F7;Construyo+la+infra+que+nadie+ve+hasta+que+falla;IA+donde+suma.+Determin%C3%ADstico+donde+importa.;Si+se+hace+dos+veces+a+mano%2C+se+automatiza." alt="Typing SVG" />
+Opero un stack multi-tenant en producción (n8n, Chatwoot, WhatsApp Business API, Supabase, Redis, Docker) para clientes reales. Lo monitoreo con Prometheus y Grafana, y le sumo IA donde tiene sentido.
 
-📍 Salta, Argentina &nbsp;·&nbsp; 🕒 UTC-3 &nbsp;·&nbsp; 💼 Infrastructure Engineer · DevOps · AI Automation
+<p align="center"><a href="https://github.com/gastongv/ojal"><img src="assets/ojal.svg" width="400" alt="Ojal: tu Android como webcam de Windows, por USB. Rust, MIT."></a><a href="https://github.com/gastongv/codigo-y-agentes"><img src="assets/codigo-y-agentes.svg" width="400" alt="Código y Agentes: recetas para hacer videos con HTML y agentes."></a><a href="#cómo-uso-la-ia"><img src="assets/cache-llm.svg" width="400" alt="LLM Cache Gateway: tres capas para no pagar dos veces lo mismo."></a><a href="#historias-de-producción"><img src="assets/escuadron-nocturno.svg" width="400" alt="Escuadrón Nocturno: tres agentes revisan la infraestructura, solo lectura."></a><a href="#historias-de-producción"><img src="assets/monitoreo.svg" width="400" alt="Monitoreo multi-cliente: paneles aislados y alertas que se leen."></a><a href="#historias-de-producción"><img src="assets/mcp-redmine.svg" width="400" alt="MCP para Redmine: tickets en lenguaje natural."></a></p>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gaston010gv/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/gastongv)
-![Profile views](https://komarev.com/ghpvc/?username=gastongv&style=flat-square&color=7aa2f7&label=views)
+Cómo uso la IA
 
-</div>
-
----
-
-> [!NOTE]
-> **TL;DR** —  Opero un stack multi-tenant en producción (n8n, Chatwoot, WhatsApp Business API, Supabase, Redis, Docker) para clientes reales, lo monitoreo con Prometheus/Grafana, y le sumo **IA donde tiene sentido**: agentes conversacionales, caché semántico de LLMs, MCP servers y sub-agentes que revisan la infra mientras duermo.
->
-> Abajo no hay una lista de tecnologías. Hay **cómo se armó cada cosa, qué se rompió y cómo lo resolví.** 👇
-
----
-
-## 🗺️ El mapa: lo que opero todos los días
-
-```mermaid
-flowchart LR
-    U([👤 Usuarios<br/>WhatsApp · Instagram]) --> META[Meta Graph API]
-    META -->|webhooks| PX[🛡️ Webhook proxy<br/>Nginx + watchdog]
-    PX --> N8N[⚙️ n8n<br/>orquestación]
-    N8N <--> CW[💬 Chatwoot<br/>multi-inbox]
-    N8N <--> AG[🤖 Agentes IA]
-    AG <--> GW[⚡ LLM Cache Gateway]
-    GW --> R[(Redis<br/>exact match)]
-    GW --> V[(pgvector<br/>semántico)]
-    GW --> LLM[☁️ LLM API<br/>prompt caching]
-    N8N --> DB[(🐘 Supabase<br/>multi-tenant)]
-
-    subgraph OBS [🔭 Observabilidad]
-      EXP[Exporters Python] --> PROM[Prometheus] --> GRAF[Grafana · Loki]
-      PROM --> ALR[🚨 Alertas<br/>dedupe + horario hábil]
-    end
-
-    subgraph NIGHT [🌙 Escuadrón Nocturno]
-      SA1[Agente infra] & SA2[Agente containers] & SA3[Agente código]
-    end
-
-    N8N -.-> EXP
-    CW -.-> EXP
-    NIGHT -.revisa.-> OBS
-    DB -.backup diario.-> GH[(GitHub<br/>DDL + data)]
-```
-
----
-
-## 🤖 IA aplicada: qué hago, cómo y dónde NO la uso
-
-La IA no es el producto, es una **capa más del stack** con los mismos requisitos que el resto: costos medibles, fallas controladas y credenciales seguras.
-
-### Mi regla de diseño
-
-```text
-Capa 1 → Determinístico   (checks, reglas, SQL, regex)   → siempre corre, barato, auditable
+Capa 1 → Determinístico   (checks, reglas, SQL, regex)          → siempre corre, barato, auditable
 Capa 2 → LLM              (clasificar, correlacionar, redactar) → opcional, cacheado, con límites
-Capa 3 → Humano           (decisiones irreversibles)      → la IA propone, no ejecuta
-```
-
-### Dónde la aplico
-
-| Caso de uso | Qué hace la IA | Cómo lo implemento | Qué la mantiene bajo control |
-|---|---|---|---|
-| 💬 **Agentes conversacionales** (WhatsApp / Instagram) | Atiende, califica y deriva consultas; se integra a un CRM | n8n + API oficial de WhatsApp Business + Chatwoot para handoff humano | Handoff a humano, contexto por tenant, prompts versionados |
-| ⚡ **LLM Cache Gateway** | Evita pagar dos veces por la misma respuesta | Proxy FastAPI con 3 capas: Redis (exacta) → pgvector (semántica) → prompt caching nativo | Umbral de similitud, TTL por tipo de consulta, métricas de hit-rate |
-| 🌙 **Monitoreo nocturno autónomo** | Revisa infra, containers y código; reporta hallazgos | Claude Code CLI con 3 sub-agentes especializados, disparado por cron | Límites de seguridad a nivel OS, solo lectura, tracking real de tokens y costo |
-| 🧩 **MCP Servers** | Permite operar herramientas internas (tickets) en lenguaje natural | MCP server en Node.js sobre la API de Redmine | Scopes acotados, versiones pineadas del SDK |
-| 🛡️ **Auditoría de infraestructura** | Correlaciona hallazgos y redacta el reporte | Motor determinístico + pipeline LangGraph opcional | El LLM nunca decide si algo *es* un hallazgo; solo lo explica |
-
-### Lo que sé hacer con LLMs
-
-<table>
-<tr>
-<td valign="top" width="50%">
-
-**🏗️ Arquitectura**
-- Tool use / function calling
-- MCP servers (diseño, deploy, debugging)
-- Agentes y sub-agentes con roles separados
-- Orquestación con LangGraph y n8n
-- RAG con pgvector
-
-</td>
-<td valign="top" width="50%">
-
-**⚙️ Operación**
-- Caching exacto, semántico y prompt caching
-- Control de costos por token y por tenant
-- Guardrails y límites de permisos a nivel OS
-- Human-in-the-loop para acciones críticas
-- Observabilidad de agentes (logs, costo, latencia)
-
-</td>
-</tr>
-</table>
+Capa 3 → Humano           (decisiones irreversibles)            → la IA propone, no ejecuta
 
 <details>
-<summary><b>🔍 Ver cómo funciona el LLM Cache Gateway por dentro</b></summary>
+<summary><b>Ver cómo funciona el LLM Cache Gateway por dentro</b></summary>
 
 <br/>
 
@@ -157,14 +67,12 @@ async def resolve(prompt: str, tenant: str) -> Answer:
 
 </details>
 
----
+Historias de producción
 
-## 🔥 Cómo se armó: historias de producción
-
-Cada proyecto tiene un problema real detrás. Estos son los postmortems cortos.
+Qué se rompió, por qué y cómo se arregló.
 
 <details>
-<summary><b>📡 Meta empezó a rechazar webhooks… y el problema no era mi código</b></summary>
+<summary><b>Meta empezó a rechazar webhooks… y el problema no era mi código</b></summary>
 
 <br/>
 
@@ -178,7 +86,7 @@ Cada proyecto tiene un problema real detrás. Estos son los postmortems cortos.
 </details>
 
 <details>
-<summary><b>🚨 La plataforma de alertas me alertaba… de todo, todo el tiempo</b></summary>
+<summary><b>La plataforma de alertas me alertaba… de todo, todo el tiempo</b></summary>
 
 <br/>
 
@@ -192,7 +100,7 @@ Cada proyecto tiene un problema real detrás. Estos son los postmortems cortos.
 </details>
 
 <details>
-<summary><b>🧩 El MCP server dejó de funcionar sin que yo tocara nada</b></summary>
+<summary><b>El MCP server dejó de funcionar sin que yo tocara nada</b></summary>
 
 <br/>
 
@@ -206,7 +114,7 @@ Cada proyecto tiene un problema real detrás. Estos son los postmortems cortos.
 </details>
 
 <details>
-<summary><b>🌙 ¿Y si la infraestructura se auditara sola de noche?</b></summary>
+<summary><b>¿Y si la infraestructura se auditara sola de noche?</b></summary>
 
 <br/>
 
@@ -226,7 +134,7 @@ flowchart TB
 </details>
 
 <details>
-<summary><b>💾 Backups de Supabase multi-tenant sin depender de nadie</b></summary>
+<summary><b>Backups de Supabase multi-tenant sin depender de nadie</b></summary>
 
 <br/>
 
@@ -239,7 +147,7 @@ flowchart TB
 </details>
 
 <details>
-<summary><b>🔁 Migrar todo el stack sin que los clientes se enteren</b></summary>
+<summary><b>Migrar todo el stack sin que los clientes se enteren</b></summary>
 
 <br/>
 
@@ -247,50 +155,72 @@ Migración de VPS legado a nueva infraestructura con Coolify + Nginx: TTL de DNS
 
 </details>
 
----
+Con qué trabajo
 
-## 🚀 Proyectos
 
-| | Proyecto | En una línea | Stack |
-|---|---|---|---|
-| 🔒 | **Plataforma de Monitoreo Multi-Cliente** | Dashboards aislados por cliente, alertas y panel admin | `Flask` `JWT+refresh` `TOTP 2FA` `RBAC` `Prometheus` `Grafana` `Loki` |
-| 🌙 | **Escuadrón Nocturno** | Sub-agentes de IA que auditan la infra cada noche | `Claude Code` `Bash` `Cron` `OS sandboxing` |
-| ⚡ | **LLM Cache Gateway** | 3 capas de caché para bajar costo y latencia de LLMs | `FastAPI` `Redis` `pgvector` |
-| 🤖 | **Agentes IA para mensajería** | Agente + CRM + dashboard sobre WhatsApp / Instagram | `n8n` `WhatsApp Business API` `Chatwoot` |
-| 🧩 | **Redmine MCP Server** | Operar tickets en lenguaje natural + recordatorios diarios | `Node.js` `MCP` `Ruby` |
-| 📡 | **WhatsApp Webhook Proxy** | Esquivar rate-limiting por ASN | `Nginx` `Bash watchdog` |
-| 💾 | **Backup Multi-Tenant** | DDL + data versionado en Git | `n8n` `PL/pgSQL` `GitHub` |
-| 🛡️ | **Audit Analyzer Shell** `🚧 open source` | Auditoría one-shot por SSH con reportes asistidos por LLM | `Python` `LangGraph` `Textual` `PySide6` |
 
----
 
-## 🛠️ Stack
 
-<div align="center">
 
-<img src="https://skillicons.dev/icons?i=linux,docker,nginx,githubactions,bash,git,python,django,flask,fastapi,js,nodejs,postgres,supabase,redis,grafana,prometheus&theme=dark&perline=9" />
 
-<br/><br/>
 
-<img src="https://img.shields.io/badge/n8n-EA4B71?style=flat-square&logo=n8n&logoColor=white" />
-<img src="https://img.shields.io/badge/WhatsApp_Business_API-25D366?style=flat-square&logo=whatsapp&logoColor=white" />
-<img src="https://img.shields.io/badge/Meta_Graph_API-0866FF?style=flat-square&logo=meta&logoColor=white" />
-<img src="https://img.shields.io/badge/Chatwoot-1F93FF?style=flat-square&logo=chatwoot&logoColor=white" />
-<img src="https://img.shields.io/badge/Evolution_API-1F2937?style=flat-square" />
-<img src="https://img.shields.io/badge/Coolify-6366F1?style=flat-square&logo=coolify&logoColor=white" />
-<img src="https://img.shields.io/badge/Traefik-24A1C1?style=flat-square&logo=traefikproxy&logoColor=white" />
-<img src="https://img.shields.io/badge/Loki-F46800?style=flat-square&logo=grafana&logoColor=white" />
-<img src="https://img.shields.io/badge/pgvector-336791?style=flat-square&logo=postgresql&logoColor=white" />
-<br/>
-<img src="https://img.shields.io/badge/Claude_API-D97757?style=flat-square&logo=anthropic&logoColor=white" />
-<img src="https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&logo=anthropic&logoColor=white" />
-<img src="https://img.shields.io/badge/MCP-000000?style=flat-square" />
-<img src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&logo=langchain&logoColor=white" />
 
-</div>
+
+
+
+
+
+
+
+
+Infraestructura
+
+
+
+Linux, Docker, Nginx, Traefik, Coolify, GitHub Actions
+
+
+
+
+
+Automatización
+
+
+
+n8n, WhatsApp Business API, Meta Graph API, Chatwoot, Evolution API
+
+
+
+
+
+IA
+
+
+
+Claude API, Claude Code, MCP, LangGraph, pgvector
+
+
+
+
+
+Código y datos
+
+
+
+Python, FastAPI, Flask, Django, Node.js, Rust, PostgreSQL, Supabase, Redis
+
+
+
+
+
+Observabilidad
+
+
+
+Prometheus, Grafana, Loki
 
 <details>
-<summary><b>🎓 Formación y background</b></summary>
+<summary><b>Formación y background</b></summary>
 
 <br/>
 
@@ -300,31 +230,5 @@ Migración de VPS legado a nueva infraestructura con Coolify + Nginx: TTL de DNS
 
 </details>
 
----
+<img src="assets/actividad.svg" width="100%" alt="Contribuciones en GitHub durante el último año">
 
-## 📊 Actividad
-
-<div align="center">
-
-<img height="165" src="https://github-stats-extended.vercel.app/api?username=gastongv&show_icons=true&theme=tokyonight&hide_border=true&include_all_commits=true&count_private=true" />
-<img height="165" src="https://github-stats-extended.vercel.app/api/top-langs/?username=gastongv&layout=compact&theme=tokyonight&hide_border=true&langs_count=8" />
-
-<img src="https://streak-stats.demolab.com?user=gastongv&theme=tokyonight&hide_border=true" />
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=gastongv&theme=tokyo-night&hide_border=true&area=true" width="100%" />
-
-</div>
-
----
-
-<div align="center">
-
-### 💬 ¿Hablamos?
-
-Infraestructura que tiene que funcionar a las 3 AM, automatizaciones que ahorran horas reales o IA que tiene que rendir cuentas de lo que cuesta: **me interesa.**
-
-[![LinkedIn](https://img.shields.io/badge/Escribime_en_LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/gaston010gv/)
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:7aa2f7,50:24283b,100:1a1b27&height=110&section=footer" width="100%" />
-
-</div>
